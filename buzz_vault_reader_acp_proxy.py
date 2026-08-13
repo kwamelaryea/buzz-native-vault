@@ -38,11 +38,11 @@ def keychain(service: str, account: str) -> str:
 def child_env() -> dict[str, str]:
     env = os.environ.copy()
 
-    # Chutes OpenAI-compatible endpoint is the preferred Vault Reader backend.
-    env.setdefault("BUZZ_VAULT_READER_PROVIDER", "chutes")
+    # OpenAI direct is the preferred Vault Reader backend for latency benchmarking.
+    env.setdefault("BUZZ_VAULT_READER_PROVIDER", "openai")
     env.setdefault("BUZZ_AGENT_PROVIDER", "openai")
-    env.setdefault("BUZZ_AGENT_MODEL", "Qwen/Qwen3-32B-TEE")
-    env.setdefault("OPENAI_COMPAT_BASE_URL", "https://llm.chutes.ai/v1")
+    env.setdefault("BUZZ_AGENT_MODEL", "gpt-5-mini")
+    env.setdefault("OPENAI_COMPAT_BASE_URL", "https://api.openai.com/v1")
     env.setdefault("OPENAI_COMPAT_API", "chat")
     env.setdefault("BUZZ_AGENT_MAX_ROUNDS", "2")
     env.setdefault("BUZZ_AGENT_MAX_OUTPUT_TOKENS", "1024")
@@ -52,7 +52,11 @@ def child_env() -> dict[str, str]:
     env.setdefault("BUZZ_AGENT_REQUIRE_REPLY", "0")
 
     if not env.get("OPENAI_COMPAT_API_KEY"):
-        for service, account in (("chutes-api", "chutes"), ("chutes-api-key", "kwame")):
+        if env.get("BUZZ_VAULT_READER_PROVIDER") == "chutes" or "chutes.ai" in env.get("OPENAI_COMPAT_BASE_URL", ""):
+            services = (("chutes-api", "chutes"), ("chutes-api-key", "kwame"))
+        else:
+            services = (("openai-api-key", "kwame"), ("OPENAI_API_KEY", "kwame"), ("openai", "kwame"), ("OpenAI", "kwame"))
+        for service, account in services:
             key = keychain(service, account)
             if key:
                 env["OPENAI_COMPAT_API_KEY"] = key
