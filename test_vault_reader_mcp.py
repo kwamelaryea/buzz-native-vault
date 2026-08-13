@@ -1,6 +1,16 @@
 import unittest
+from unittest.mock import patch
 
+import buzz_vault_reader_acp_proxy as proxy
 import vault_reader_mcp as mcp
+
+
+class ProxyConfigTests(unittest.TestCase):
+    def test_history_bytes_meets_buzz_agent_min_prompt_bytes(self):
+        with patch.dict("os.environ", {"OPENAI_COMPAT_API_KEY": "test-key"}, clear=True):
+            env = proxy.child_env()
+
+        self.assertGreaterEqual(int(env["BUZZ_AGENT_MAX_HISTORY_BYTES"]), 1048576)
 
 
 class ProjectStateDetailModeTests(unittest.TestCase):

@@ -46,7 +46,7 @@ def child_env() -> dict[str, str]:
     env.setdefault("OPENAI_COMPAT_API", "chat")
     env.setdefault("BUZZ_AGENT_MAX_ROUNDS", "2")
     env.setdefault("BUZZ_AGENT_MAX_OUTPUT_TOKENS", "1024")
-    env.setdefault("BUZZ_AGENT_MAX_HISTORY_BYTES", "524288")
+    env.setdefault("BUZZ_AGENT_MAX_HISTORY_BYTES", "1048576")
     env.setdefault("BUZZ_AGENT_MAX_TOOL_RESULT_TEXT_BYTES", "4000")
     env.setdefault("BUZZ_AGENT_MAX_PARALLEL_TOOLS", "1")
     env.setdefault("BUZZ_AGENT_REQUIRE_REPLY", "0")
