@@ -12,6 +12,14 @@ class ProxyConfigTests(unittest.TestCase):
 
         self.assertGreaterEqual(int(env["BUZZ_AGENT_MAX_HISTORY_BYTES"]), 1048576)
 
+    def test_proxy_defaults_to_openai_gpt_5_mini(self):
+        with patch.dict("os.environ", {"OPENAI_COMPAT_API_KEY": "test-key"}, clear=True):
+            env = proxy.child_env()
+
+        self.assertEqual(env["BUZZ_VAULT_READER_PROVIDER"], "openai")
+        self.assertEqual(env["BUZZ_AGENT_MODEL"], "gpt-5-mini")
+        self.assertEqual(env["OPENAI_COMPAT_BASE_URL"], "https://api.openai.com/v1")
+
 
 class ProjectStateDetailModeTests(unittest.TestCase):
     def test_project_state_defaults_to_compact_payload(self):
